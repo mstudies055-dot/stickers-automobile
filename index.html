@@ -2193,6 +2193,41 @@
     } else {
       initApp();
     }
-  </script>
+  <script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyox5_y9z4Exr0gwfEaV_ke74OWzYFpKPEYpfyT47dezJKwj8pTxBcPhPTSR7Fr-cs/exec";
+
+  const orderForm = document.querySelector("form");
+  if (orderForm) {
+    orderForm.addEventListener("submit", async function (e) {
+      e.preventDefault();
+
+      const btn = orderForm.querySelector('button[type="submit"], input[type="submit"]');
+      const isBtn = btn && btn.tagName === "BUTTON";
+      const oldText = isBtn ? btn.textContent : "";
+      if (btn) {
+        btn.disabled = true;
+        if (isBtn) btn.textContent = "جاري إرسال الطلبية...";
+      }
+
+      try {
+        await fetch(SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          body: new URLSearchParams(new FormData(orderForm))
+        });
+
+        alert("✅ تمت طلبيتك بنجاح! غادي نتواصلو معاك قريباً لتأكيد الإرسال.");
+        orderForm.reset();
+      } catch (err) {
+        alert("❌ وقع مشكل في الإرسال، عاود جرب من بعد.");
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          if (isBtn) btn.textContent = oldText;
+        }
+      }
+    });
+  }
+</script>
 </body>
 </html>
